@@ -22,9 +22,9 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-/** Admin-only inventory entry points; input is validated before domain writes. */
+/** Inventory entry points for cash journal users; input is validated before domain writes. */
 #[Route('/operations/inventory')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted('ROLE_CASHJOURNAL')]
 final class InventoryController extends AbstractController
 {
     #[Route('', name: 'operations.inventory', methods: ['GET'])]

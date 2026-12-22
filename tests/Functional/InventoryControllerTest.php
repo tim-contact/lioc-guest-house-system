@@ -59,21 +59,21 @@ final class InventoryControllerTest extends WebTestCase
         self::assertNull(static::getContainer()->get(ManagerRegistry::class)->getRepository(InventoryItem::class)->findOneBy(['sku' => $sku]));
     }
 
-    public function testUtilityExpenditureRequiresAdminAndCsrf(): void
+    public function testUtilityExpenditureRequiresCashJournalAndCsrf(): void
     {
         $client = static::createClient();
         $client->loginUser($this->createUserWithRole('ROLE_OPERATIONS'));
         $client->request('GET', '/operations/utilities');
         self::assertResponseStatusCodeSame(403);
-        $client->loginUser($this->createUserWithRole('ROLE_ADMIN'));
+        $client->loginUser($this->createUserWithRole('ROLE_CASHJOURNAL'));
         $client->request('POST', '/operations/utilities', []);
         self::assertResponseStatusCodeSame(403);
     }
 
-    public function testAdminCanCreateUtilityExpenditure(): void
+    public function testCashJournalUserCanCreateUtilityExpenditure(): void
     {
         $client = static::createClient();
-        $client->loginUser($this->createUserWithRole('ROLE_ADMIN'));
+        $client->loginUser($this->createUserWithRole('ROLE_CASHJOURNAL'));
         $em = static::getContainer()->get(ManagerRegistry::class)->getManager();
         $property = new Subsidiary();
         $property->setName('Utility test property');
@@ -90,12 +90,14 @@ final class InventoryControllerTest extends WebTestCase
         self::assertSame(12345, $expense->getAmountMinor());
     }
 
-    public function testAdminCanCreateInventoryItem(): void
+    public function testCashJournalUserCanCreateInventoryItem(): void
     {
         $client = static::createClient();
-        $client->loginUser($this->createUserWithRole('ROLE_ADMIN'));
+        $client->loginUser($this->createUserWithRole('ROLE_CASHJOURNAL'));
         $crawler = $client->request('GET', '/operations/inventory');
         self::assertResponseIsSuccessful();
+        self::assertSelectorExists('#journalDropdown + .dropdown-menu a[href="/operations/inventory"]');
+        self::assertSelectorExists('#journalDropdown + .dropdown-menu a[href="/operations/utilities"]');
         $token = $crawler->filter('form[action="/operations/inventory/items"] input[name="_token"]')->attr('value');
         self::assertNotNull($token);
         $sku = 'TEST'.strtoupper(bin2hex(random_bytes(4)));

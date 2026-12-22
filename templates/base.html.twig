@@ -60,7 +60,7 @@
                         <li class="nav-item{% if activeRouteName == 'start' or activeRouteName starts with 'reservations.' %} active{% endif %}"><a class="nav-link" href="{{ path('start') }}">{{ 'reservation.overview.nav.reservations'|trans }}</a></li>
                         {% endif %}
                         {% if showOperations %}
-                        <li class="nav-item dropdown{% if activeRouteName starts with "operations." %} active{% endif %}">
+                        <li class="nav-item dropdown{% if activeRouteName starts with "operations." and not (activeRouteName starts with "operations.inventory" or activeRouteName starts with "operations.utilities") %} active{% endif %}">
                             <a class="nav-link dropdown-toggle" href="#" id="operationsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 {{ 'nav.operations'|trans }}
                             </a>
@@ -68,10 +68,6 @@
                                 <a class="dropdown-item{% if activeRouteName starts with "operations.frontdesk" %} active{% endif %}" href="{{ path('operations.frontdesk') }}">{{ 'nav.operations.frontdesk'|trans }}</a>
                                 <a class="dropdown-item{% if activeRouteName starts with "operations.housekeeping" %} active{% endif %}" href="{{ path('operations.housekeeping') }}">{{ 'nav.housekeeping'|trans }}</a>
                                 <a class="dropdown-item{% if activeRouteName starts with "operations.meals" %} active{% endif %}" href="{{ path('operations.meals') }}">{{ 'meals.title'|trans({}, 'Meals') }}</a>
-                                {% if is_granted('ROLE_ADMIN') %}
-                                    <a class="dropdown-item{% if activeRouteName starts with "operations.inventory" %} active{% endif %}" href="{{ path('operations.inventory') }}">{{ 'inventory.nav'|trans({}, 'Inventory') }}</a>
-                                    <a class="dropdown-item{% if activeRouteName starts with "operations.utilities" %} active{% endif %}" href="{{ path('operations.utilities') }}">{{ 'utility.title'|trans({}, 'Inventory') }}</a>
-                                {% endif %}
                                 <a class="dropdown-item{% if activeRouteName starts with "operations.reports" %} active{% endif %}" href="{{ path('operations.reports') }}">{{ 'nav.operations.reports'|trans }}</a>
                             </div>
                         </li>
@@ -86,8 +82,13 @@
                         <li class="nav-item{% if activeRouteName starts with "registrationbook" %} active{% endif %}"><a class="nav-link" href="{{ path('registrationbook.overview') }}">{{ 'nav.registrationbook'|trans }}</a></li>
                         {% endif %}
                         {% if showCashjournal %}
-                        <li class="nav-item{% if activeRouteName starts with "journal" %} active{% endif %}">
-                            <a class="nav-link" href="{{ path('journal.overview') }}">{{ 'nav.journal'|trans }}</a>
+                        <li class="nav-item dropdown{% if activeRouteName starts with "journal" or activeRouteName starts with "operations.inventory" or activeRouteName starts with "operations.utilities" %} active{% endif %}">
+                            <a class="nav-link dropdown-toggle" href="#" id="journalDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{ 'nav.journal'|trans }}</a>
+                            <div class="dropdown-menu" aria-labelledby="journalDropdown">
+                                <a class="dropdown-item{% if activeRouteName starts with "journal" %} active{% endif %}" href="{{ path('journal.overview') }}">{{ 'nav.journal'|trans }}</a>
+                                <a class="dropdown-item{% if activeRouteName starts with "operations.inventory" %} active{% endif %}" href="{{ path('operations.inventory') }}">{{ 'inventory.nav'|trans({}, 'Inventory') }}</a>
+                                <a class="dropdown-item{% if activeRouteName starts with "operations.utilities" %} active{% endif %}" href="{{ path('operations.utilities') }}">{{ 'utility.title'|trans({}, 'Inventory') }}</a>
+                            </div>
                         </li>
                         {% endif %}
                     </ul>

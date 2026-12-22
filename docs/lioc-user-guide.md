@@ -7,7 +7,7 @@ This guide explains the main pages in the LIOC Guest House Management System and
 1. Check room availability and make a booking in **Reservations**.
 2. Find or create the guest's profile in **Guests**, and record any dietary preference.
 3. Use **Operations → Frontdesk** and **Housekeeping** to prepare for the guest's arrival and manage the stay.
-4. Record meals in **Operations → Meals** and manage supplies in **Operations → Inventory**.
+4. Record meals in **Operations → Meals** and manage supplies in **Booking Journal → Inventory**.
 5. Prepare the bill in **Invoice Overview** and record the appropriate invoice status.
 6. Use **Registration Book** for guest registration records, **Operations → Reports** for operational documents, and **Booking Journal** for accounting entries when required by your finance process.
 
@@ -94,7 +94,7 @@ When an invoice is created from a reservation, eligible uninvoiced meals for its
 
 ### Inventory
 
-**Open:** [Operations → Inventory](https://lioc-guest-house-system-production.up.railway.app/operations/inventory) — administrator access required.
+**Open:** [Booking Journal → Inventory](https://lioc-guest-house-system-production.up.railway.app/operations/inventory) — Cash journal permission required.
 
 Use Inventory to track supplies by guest house, purchases, usage, costs and expiry dates.
 
@@ -168,7 +168,7 @@ The **chart of accounts** in journal settings is the list of categories used to 
 2. In **Frontdesk**, check the day's bookings, registration documents, notes and invoice status.
 3. In **Housekeeping**, assign and update room care, saving each edited row.
 4. In **Meals**, check dietary notes and record actual meals and drinks for the correct guest and date.
-5. In **Inventory**, an administrator checks stock and expiry alerts and records purchases or usage.
+5. In **Inventory**, a user with the Cash journal permission checks stock and expiry alerts and records purchases or usage.
 6. Before departure, review the reservation and all meal charges, then prepare the invoice and update its status when appropriate.
 7. Complete registration, operational reporting and journal work according to the organisation's procedures.
 

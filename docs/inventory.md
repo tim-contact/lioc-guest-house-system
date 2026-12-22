@@ -1,6 +1,6 @@
 # Inventory and purchasing
 
-The Operations > Inventory page is available to administrators at `/operations/inventory` after running migration `Version20261027063155`. Inventory is grouped by property (`Subsidiary`), while item codes and units are shared across properties.
+The Booking Journal > Inventory page is available to users with the Cash journal permission at `/operations/inventory` after running migration `Version20261027063155`. Inventory is grouped by property (`Subsidiary`), while item codes and units are shared across properties.
 
 ## Daily use
 
@@ -11,7 +11,7 @@ The Operations > Inventory page is available to administrators at `/operations/i
 
 An expiry date is valid through that calendar day. Expired units remain in physical on-hand stock, but do not count as usable stock. The expiry alert is displayed when an administrator opens the page; this version does not send email or scheduled notifications.
 
-Purchase and usage records are append-only through the UI. Correcting a mistaken record currently requires an administrator to handle the data outside this workflow. The page is restricted to `ROLE_ADMIN` because it displays purchase costs across properties. No property-specific authorization is defined for inventory yet.
+Purchase and usage records are append-only through the UI. Correcting a mistaken record currently requires an administrator to handle the data outside this workflow. The page requires `ROLE_CASHJOURNAL` and displays purchase costs across properties. No property-specific authorization is defined for inventory yet.
 
 ## Room issues and reusable stock
 
@@ -23,7 +23,7 @@ Choose a room when issuing stock to record its destination. The property must ma
 
 ## Utility expenditure
 
-Administrators can open **Operations > Utility expenditure** to record property bills and service expenses. The register supports a date, property, free-text category and description, amount, currency, and optional supplier and reference. Filter by date, property or search text; totals are grouped by currency. This register is independent of inventory purchases and does not post to the booking journal. Entries currently cannot be edited or deleted through the page, so review them before saving.
+Cash journal users can open **Booking Journal > Utility expenditure** to record property bills and service expenses. The register supports a date, property, free-text category and description, amount, currency, and optional supplier and reference. Filter by date, property or search text; totals are grouped by currency. This register is independent of inventory purchases and does not post to the booking journal. Entries currently cannot be edited or deleted through the page, so review them before saving.
 
 ## Local sample data
 

@@ -70,6 +70,8 @@ security:
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/reservation/*, roles: [ROLE_RESERVATIONS_RO, ROLE_RESERVATIONS] }
         - { path: ^/correspondence, roles: [ROLE_RESERVATIONS, ROLE_OPERATIONS] }
+        - { path: ^/operations/inventory(?:/|$), roles: ROLE_CASHJOURNAL }
+        - { path: ^/operations/utilities(?:/|$), roles: ROLE_CASHJOURNAL }
         - { path: ^/operations/housekeeping, roles: ROLE_OPERATIONS }
         - { path: ^/operations/frontdesk, roles: ROLE_OPERATIONS }
         - { path: ^/operations/reports, roles: ROLE_OPERATIONS }

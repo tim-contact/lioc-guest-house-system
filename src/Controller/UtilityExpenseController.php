@@ -17,9 +17,9 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-/** Admin-only utility and property services expenditure register. */
+/** Utility and property services expenditure register for cash journal users. */
 #[Route('/operations/utilities')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted('ROLE_CASHJOURNAL')]
 final class UtilityExpenseController extends AbstractController
 {
     #[Route('', name: 'operations.utilities', methods: ['GET'])]
