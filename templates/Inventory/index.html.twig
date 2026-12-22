@@ -3,13 +3,14 @@
 {% block title %}{{ 'inventory.title'|trans({}, 'Inventory') }}{% endblock %}
 
 {% block content %}
-<main class="lioc-inventory">
+<main class="lioc-inventory inventory-directory">
     <header class="inventory-header">
         <div class="inventory-heading">
             <h1>{{ 'inventory.title'|trans({}, 'Inventory') }}</h1>
             <p>{{ 'inventory.intro'|trans({}, 'Inventory') }}</p>
         </div>
         <form method="get" action="{{ path('operations.inventory') }}" class="inventory-property-filter">
+            <input type="hidden" name="tab" value="{{ tab }}">
             <label for="inventory-subsidiary">{{ 'inventory.property'|trans({}, 'Inventory') }}</label>
             <div class="inventory-filter-controls">
                 <select id="inventory-subsidiary" name="subsidiary" class="form-select">
@@ -63,10 +64,20 @@
             <strong class="inventory-stat-amount">
                 {% for code, minor in overview.usage %}<span>{{ minor|inventory_money(code, app.request.locale) }}</span>{% else %}<span>—</span>{% endfor %}
             </strong>
+            {% if overview.unknownUsageCost %}<span class="inventory-stat-note">{{ 'inventory.cost.unknown_usage'|trans({}, 'Inventory') }}</span>{% endif %}
         </div>
     </section>
 
-    <div class="inventory-workspace">
+    <nav class="inventory-tabs" aria-label="{{ 'inventory.tabs.label'|trans({}, 'Inventory') }}">
+        {% set tabLabels = {'stock': 'inventory.tabs.stock', 'expiry': 'inventory.tabs.expiry', 'issues': 'inventory.tabs.issues', 'returns': 'inventory.tabs.returns', 'purchases': 'inventory.tabs.purchases'} %}
+        {% for key, label in tabLabels %}
+            <a class="inventory-tab{{ tab == key ? ' is-active' : '' }}" href="{{ path('operations.inventory', {subsidiary: selectedSubsidiary ? selectedSubsidiary.id : 'all', tab: key}) }}"{% if tab == key %} aria-current="page"{% endif %}>
+                {{ label|trans({}, 'Inventory') }} <span class="inventory-tab-count">{{ sectionCounts[key] }}</span>
+            </a>
+        {% endfor %}
+    </nav>
+
+    {% if tab == 'stock' %}
         <section class="inventory-panel inventory-stock" aria-labelledby="inventory-stock-title">
             <div class="inventory-panel-heading">
                 <div>
@@ -80,20 +91,22 @@
                         <th scope="col">{{ 'inventory.item'|trans({}, 'Inventory') }}</th>
                         <th scope="col">{{ 'inventory.usable'|trans({}, 'Inventory') }}</th>
                         <th scope="col">{{ 'inventory.on_hand'|trans({}, 'Inventory') }}</th>
+                        <th scope="col">{{ 'inventory.in_rooms'|trans({}, 'Inventory') }}</th>
                         <th scope="col">{{ 'inventory.reorder_level'|trans({}, 'Inventory') }}</th>
                         <th scope="col">{{ 'inventory.status'|trans({}, 'Inventory') }}</th>
                     </tr></thead>
                     <tbody>
-                    {% for row in overview.rows %}
+                    {% for row in page.items %}
                         <tr>
-                            <th scope="row"><span class="inventory-item-name">{{ row.item.name }}</span><span class="inventory-item-code">{{ row.item.sku }}</span></th>
+                            <th scope="row"><span class="inventory-item-name">{{ row.item.name }}</span><span class="inventory-item-code">{{ row.item.sku }}{% if row.item.category %} · {{ row.item.category }}{% endif %}</span></th>
                             <td class="inventory-quantity"><strong>{{ row.usable }}</strong> <span>{{ row.item.unit }}</span></td>
                             <td class="inventory-quantity">{{ row.onHand }} <span>{{ row.item.unit }}</span></td>
+                            <td>{{ row.item.reusable ? (inRooms[row.item.id]|default(0)) : '—' }}</td>
                             <td>{{ row.item.reorderLevel }}</td>
                             <td><span class="inventory-status{{ row.low ? ' inventory-status--low' : ' inventory-status--ok' }}">{{ (row.low ? 'inventory.alerts.low_stock' : 'inventory.status.ok')|trans({}, 'Inventory') }}</span></td>
                         </tr>
                     {% else %}
-                        <tr><td colspan="5" class="inventory-empty-cell">
+                        <tr><td colspan="6" class="inventory-empty-cell">
                             <strong>{{ 'inventory.empty.items'|trans({}, 'Inventory') }}</strong>
                             <span>{{ 'inventory.empty.items_hint'|trans({}, 'Inventory') }}</span>
                             <button type="button" class="inventory-inline-link" data-bs-toggle="offcanvas" data-bs-target="#inventoryItemPanel" aria-controls="inventoryItemPanel">{{ 'inventory.form.item'|trans({}, 'Inventory') }}</button>
@@ -102,8 +115,9 @@
                     </tbody>
                 </table>
             </div>
+            {% include 'Inventory/_pagination.html.twig' %}
         </section>
-
+    {% elseif tab == 'expiry' %}
         <section class="inventory-panel inventory-expiry" aria-labelledby="inventory-expiry-title">
             <div class="inventory-panel-heading">
                 <div>
@@ -112,7 +126,7 @@
             </div>
             <p class="inventory-panel-hint">{{ 'inventory.expiry.hint'|trans({}, 'Inventory') }}</p>
             <div class="inventory-alert-list">
-                {% for alert in overview.expiring %}
+                {% for alert in page.items %}
                     <div class="inventory-alert">
                         <div class="inventory-alert-main">
                             <strong>{{ alert.lot.item.name }}</strong>
@@ -127,9 +141,25 @@
                     <div class="inventory-empty-state"><span class="inventory-empty-icon" aria-hidden="true">✓</span><strong>{{ 'inventory.empty.expiry'|trans({}, 'Inventory') }}</strong><span>{{ 'inventory.empty.expiry_hint'|trans({}, 'Inventory') }}</span></div>
                 {% endfor %}
             </div>
+            {% include 'Inventory/_pagination.html.twig' %}
         </section>
-    </div>
-
+    {% elseif tab == 'issues' %}
+    <section class="inventory-panel inventory-purchases" aria-labelledby="inventory-room-issues-title">
+        <div class="inventory-panel-heading"><h2 id="inventory-room-issues-title">{{ 'inventory.room_history'|trans({}, 'Inventory') }}</h2></div>
+        <div class="inventory-table-wrap"><table class="inventory-table"><thead><tr>
+            <th>{{ 'inventory.issue_date'|trans({}, 'Inventory') }}</th><th>{{ 'inventory.item'|trans({}, 'Inventory') }}</th><th>{{ 'inventory.property'|trans({}, 'Inventory') }}</th><th>{{ 'inventory.room'|trans({}, 'Inventory') }}</th><th>{{ 'inventory.quantity'|trans({}, 'Inventory') }}</th><th>{{ 'inventory.outstanding'|trans({}, 'Inventory') }}</th><th>{{ 'inventory.reason'|trans({}, 'Inventory') }}</th><th>{{ 'inventory.return'|trans({}, 'Inventory') }}</th>
+        </tr></thead><tbody>
+        {% for row in page.items %}<tr><td>{{ row.issue.issuedAt|date('Y-m-d') }}</td><td>{{ row.issue.lot.item.name }}</td><td>{{ row.issue.lot.subsidiary.name }}</td><td>{{ row.issue.room.number }}</td><td>{{ row.issue.quantity }}</td><td>{{ row.issue.lot.item.reusable ? row.outstanding : '—' }}</td><td>{{ row.issue.reason }}</td><td>
+        {% if row.issue.lot.item.reusable and row.outstanding > 0 %}<form method="post" action="{{ path('operations.inventory.issue.return', {id: row.issue.id}) }}" class="d-flex gap-2"><input type="hidden" name="_token" value="{{ csrf_token('inventory_return_' ~ row.issue.id) }}"><label class="visually-hidden" for="return-{{ row.issue.id }}">{{ 'inventory.return_quantity'|trans({}, 'Inventory') }}</label><input id="return-{{ row.issue.id }}" name="quantity" type="number" class="form-control" min="1" max="{{ row.outstanding }}" value="{{ row.outstanding }}" required><button class="inventory-button inventory-button--outline" type="submit">{{ 'inventory.return'|trans({}, 'Inventory') }}</button></form>{% endif %}</td></tr>
+        {% else %}<tr><td colspan="8">{{ 'inventory.no_room_issues'|trans({}, 'Inventory') }}</td></tr>{% endfor %}
+        </tbody></table></div>
+        {% include 'Inventory/_pagination.html.twig' %}
+    </section>
+    {% elseif tab == 'returns' %}
+    <section class="inventory-panel inventory-purchases"><div class="inventory-panel-heading"><h2>{{ 'inventory.return_history'|trans({}, 'Inventory') }}</h2></div><div class="inventory-table-wrap"><table class="inventory-table"><thead><tr><th>{{ 'inventory.return_date'|trans({}, 'Inventory') }}</th><th>{{ 'inventory.item'|trans({}, 'Inventory') }}</th><th>{{ 'inventory.property'|trans({}, 'Inventory') }}</th><th>{{ 'inventory.room'|trans({}, 'Inventory') }}</th><th>{{ 'inventory.quantity'|trans({}, 'Inventory') }}</th></tr></thead><tbody>
+    {% for entry in page.items %}<tr><td>{{ entry.returnedAt|date('Y-m-d') }}</td><td>{{ entry.issue.lot.item.name }}</td><td>{{ entry.issue.lot.subsidiary.name }}</td><td>{{ entry.issue.room.number }}</td><td>{{ entry.quantity }}</td></tr>{% else %}<tr><td colspan="5">{{ 'inventory.no_returns'|trans({}, 'Inventory') }}</td></tr>{% endfor %}
+    </tbody></table></div>{% include 'Inventory/_pagination.html.twig' %}</section>
+    {% else %}
     <section class="inventory-panel inventory-purchases" aria-labelledby="inventory-purchases-title">
         <div class="inventory-panel-heading">
             <div>
@@ -140,24 +170,24 @@
         <div class="inventory-table-wrap">
             <table class="inventory-table">
                 <thead><tr>
-                    <th scope="col">{{ 'inventory.purchase_date'|trans({}, 'Inventory') }}</th>
+                    <th scope="col">{{ 'inventory.record_date'|trans({}, 'Inventory') }}</th>
                     <th scope="col">{{ 'inventory.item'|trans({}, 'Inventory') }}</th>
                     <th scope="col">{{ 'inventory.property'|trans({}, 'Inventory') }}</th>
                     <th scope="col">{{ 'inventory.quantity'|trans({}, 'Inventory') }}</th>
                     <th scope="col">{{ 'inventory.usable'|trans({}, 'Inventory') }}</th>
-                    <th scope="col">{{ 'inventory.cost.total'|trans({}, 'Inventory') }}</th>
+                    <th scope="col">{{ 'inventory.lot_value'|trans({}, 'Inventory') }}</th>
                     <th scope="col">{{ 'inventory.expiry_date'|trans({}, 'Inventory') }}</th>
                     <th scope="col">{{ 'inventory.reference'|trans({}, 'Inventory') }}</th>
                 </tr></thead>
                 <tbody>
-                {% for row in overview.lots %}
+                {% for row in page.items %}
                     <tr>
-                        <td><time datetime="{{ row.lot.purchasedAt|date('Y-m-d') }}">{{ getLocalizedDate(row.lot.purchasedAt, 'dd MMM yyyy', app.request.locale) }}</time></td>
+                        <td><time datetime="{{ row.lot.purchasedAt|date('Y-m-d') }}">{{ getLocalizedDate(row.lot.purchasedAt, 'dd MMM yyyy', app.request.locale) }}</time>{% if row.lot.openingBalance %}<br><small>{{ 'inventory.opening_balance'|trans({}, 'Inventory') }}</small>{% endif %}</td>
                         <th scope="row"><span class="inventory-item-name">{{ row.lot.item.name }}</span><span class="inventory-item-code">{{ row.lot.item.sku }}</span></th>
                         <td>{{ row.lot.subsidiary.name }}</td>
                         <td>{{ row.lot.quantity }} {{ row.lot.item.unit }}</td>
                         <td>{{ row.remaining }} {{ row.lot.item.unit }}</td>
-                        <td class="inventory-cost">{{ (row.lot.quantity * row.lot.unitCostMinor)|inventory_money(row.lot.currency, app.request.locale) }}</td>
+                        <td class="inventory-cost">{{ row.lot.unitCostMinor is null ? ('inventory.cost.unknown'|trans({}, 'Inventory')) : ((row.lot.quantity * row.lot.unitCostMinor)|inventory_money(row.lot.currency, app.request.locale)) }}</td>
                         <td>{{ row.lot.expiresAt ? getLocalizedDate(row.lot.expiresAt, 'dd MMM yyyy', app.request.locale) : '—' }}</td>
                         <td>{{ row.lot.reference ?: '—' }}</td>
                     </tr>
@@ -167,7 +197,9 @@
                 </tbody>
             </table>
         </div>
+        {% include 'Inventory/_pagination.html.twig' %}
     </section>
+    {% endif %}
 </main>
 
 <div class="offcanvas offcanvas-end inventory-drawer" tabindex="-1" id="inventoryPurchasePanel" aria-labelledby="inventory-purchase-title">
@@ -198,8 +230,9 @@
             <input type="hidden" name="_token" value="{{ csrf_token('inventory_issue') }}">
             <div class="inventory-field"><label for="issue-item" class="form-label">{{ 'inventory.item'|trans({}, 'Inventory') }}</label><select id="issue-item" name="item" class="form-select" required><option value="">{{ 'inventory.select_item'|trans({}, 'Inventory') }}</option>{% for item in items %}<option value="{{ item.id }}">{{ item.name }} · {{ item.sku }}</option>{% endfor %}</select></div>
             <div class="inventory-field"><label for="issue-property" class="form-label">{{ 'inventory.property'|trans({}, 'Inventory') }}</label><select id="issue-property" name="subsidiary" class="form-select" required><option value="">{{ 'inventory.select_property'|trans({}, 'Inventory') }}</option>{% for subsidiary in subsidiaries %}<option value="{{ subsidiary.id }}"{{ selectedSubsidiary and selectedSubsidiary.id == subsidiary.id ? ' selected' : '' }}>{{ subsidiary.name }}</option>{% endfor %}</select></div>
+            <div class="inventory-field"><label for="issue-room" class="form-label">{{ 'inventory.room'|trans({}, 'Inventory') }}</label><select id="issue-room" name="room" class="form-select"><option value="">{{ 'inventory.no_room'|trans({}, 'Inventory') }}</option>{% for room in rooms %}<option value="{{ room.id }}">{{ room.object.name }} · {{ room.number }}</option>{% endfor %}</select><div class="form-text">{{ 'inventory.reusable_issue_hint'|trans({}, 'Inventory') }}</div></div>
             <div class="inventory-form-grid"><div class="inventory-field"><label for="issue-quantity" class="form-label">{{ 'inventory.quantity'|trans({}, 'Inventory') }}</label><input id="issue-quantity" name="quantity" type="number" class="form-control" min="1" required></div><div class="inventory-field"><label for="issue-date" class="form-label">{{ 'inventory.issue_date'|trans({}, 'Inventory') }}</label><input id="issue-date" name="issuedAt" type="date" class="form-control" max="{{ today|date('Y-m-d') }}" value="{{ today|date('Y-m-d') }}" required></div></div>
-            <div class="inventory-field"><label for="issue-reason" class="form-label">{{ 'inventory.reason'|trans({}, 'Inventory') }}</label><input id="issue-reason" name="reason" class="form-control" maxlength="255" required><div class="form-text">{{ 'inventory.form.issue_reason_hint'|trans({}, 'Inventory') }}</div></div>
+            <div class="inventory-field"><label for="issue-reason" class="form-label">{{ 'inventory.reason'|trans({}, 'Inventory') }}</label><input id="issue-reason" name="reason" class="form-control" maxlength="255"><div class="form-text">{{ 'inventory.form.issue_reason_hint'|trans({}, 'Inventory') }}</div></div>
         </div>
         <div class="inventory-drawer-footer"><button type="button" class="inventory-button inventory-button--quiet" data-bs-dismiss="offcanvas">{{ 'inventory.cancel'|trans({}, 'Inventory') }}</button><button type="submit" class="inventory-button inventory-button--primary">{{ 'inventory.form.record_issue'|trans({}, 'Inventory') }}</button></div>
     </form>
@@ -211,8 +244,11 @@
         <div class="offcanvas-body">
             <p class="inventory-form-intro">{{ 'inventory.form.item_hint'|trans({}, 'Inventory') }}</p>
             <input type="hidden" name="_token" value="{{ csrf_token('inventory_item') }}">
+            <input type="hidden" name="currentProperty" value="{{ selectedSubsidiary ? selectedSubsidiary.id : 'all' }}">
             <div class="inventory-field"><label for="item-name" class="form-label">{{ 'inventory.item'|trans({}, 'Inventory') }}</label><input id="item-name" name="name" class="form-control" maxlength="120" required></div>
+            <div class="inventory-field"><label for="item-category" class="form-label">{{ 'inventory.category'|trans({}, 'Inventory') }}</label><input id="item-category" name="category" class="form-control" maxlength="80"></div>
             <div class="inventory-field"><label for="item-sku" class="form-label">{{ 'inventory.sku'|trans({}, 'Inventory') }}</label><input id="item-sku" name="sku" class="form-control" maxlength="40" required><div class="form-text">{{ 'inventory.form.sku_hint'|trans({}, 'Inventory') }}</div></div>
+            <div class="form-check"><input id="item-reusable" name="reusable" value="1" type="checkbox" class="form-check-input"><label for="item-reusable" class="form-check-label">{{ 'inventory.reusable'|trans({}, 'Inventory') }}</label></div>
             <div class="inventory-form-grid"><div class="inventory-field"><label for="item-unit" class="form-label">{{ 'inventory.unit'|trans({}, 'Inventory') }}</label><input id="item-unit" name="unit" class="form-control" maxlength="30" required><div class="form-text">{{ 'inventory.form.unit_hint'|trans({}, 'Inventory') }}</div></div><div class="inventory-field"><label for="item-reorder" class="form-label">{{ 'inventory.reorder_level'|trans({}, 'Inventory') }}</label><input id="item-reorder" name="reorderLevel" type="number" class="form-control" min="0" value="0" required><div class="form-text">{{ 'inventory.form.reorder_hint'|trans({}, 'Inventory') }}</div></div></div>
         </div>
         <div class="inventory-drawer-footer"><button type="button" class="inventory-button inventory-button--quiet" data-bs-dismiss="offcanvas">{{ 'inventory.cancel'|trans({}, 'Inventory') }}</button><button type="submit" class="inventory-button inventory-button--primary">{{ 'inventory.form.add_item'|trans({}, 'Inventory') }}</button></div>

@@ -46,6 +46,18 @@ final class InvoiceServiceFilenameTest extends TestCase
         self::assertSame('Mueller-100', $filename);
     }
 
+    public function testFilenameIncludesInvoiceNumberAndFullRecipientName(): void
+    {
+        $invoice = $this->buildInvoice([
+            'firstname' => 'Anika Maria',
+            'lastname' => 'Perera',
+            'number' => 'INV-123',
+        ]);
+        $service = $this->buildService('LIOC-Invoice-<number>-<firstname>-<lastname>');
+
+        self::assertSame('LIOC-Invoice-INV-123-Anika_Maria-Perera', $service->buildInvoiceExportFilename($invoice));
+    }
+
     public function testStatusAndPaymentTranslatedAndSanitized(): void
     {
         $invoice = $this->buildInvoice([

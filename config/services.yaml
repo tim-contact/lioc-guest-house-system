@@ -102,6 +102,11 @@ services:
     App\Service\TemplatesService:
         arguments:
             $exportStorage: '@images.export.storage'
+
+    App\Service\PdfBrandingService:
+        arguments:
+            $logoPath: '%kernel.project_dir%/public/img/lanka-ioc-logo.png'
+            $altText: 'Lanka IOC'
             
     # S3 client (only instantiated when STORAGE_ADAPTER=s3; flysystem.php conditionally
     # wires storages that reference this id). Works with any S3-compatible provider

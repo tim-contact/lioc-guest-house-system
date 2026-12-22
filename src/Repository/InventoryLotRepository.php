@@ -41,6 +41,7 @@ class InventoryLotRepository extends ServiceEntityRepository
     {
         $qb = $this->createQueryBuilder('lot')
             ->andWhere('lot.purchasedAt >= :start')->andWhere('lot.purchasedAt < :end')
+            ->andWhere('lot.openingBalance = false')
             ->setParameter('start', $start)->setParameter('end', $end);
         if (null !== $subsidiary) {
             $qb->andWhere('lot.subsidiary = :subsidiary')->setParameter('subsidiary', $subsidiary);

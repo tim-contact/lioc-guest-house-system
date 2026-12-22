@@ -7,7 +7,7 @@ namespace App\Entity;
 use App\Repository\InventoryLotRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-/** An immutable purchase receipt with its own cost, currency, property and expiry date. */
+/** An immutable purchase or opening balance lot for a property. */
 #[ORM\Entity(repositoryClass: InventoryLotRepository::class)]
 #[ORM\Table(name: 'inventory_lots')]
 #[ORM\Index(name: 'idx_inventory_lot_property_expiry', columns: ['subsidiary_id', 'expires_at'])]
@@ -29,8 +29,11 @@ class InventoryLot
     #[ORM\Column]
     private int $quantity;
 
-    #[ORM\Column(type: 'bigint')]
-    private int $unitCostMinor;
+    #[ORM\Column(type: 'bigint', nullable: true)]
+    private ?int $unitCostMinor;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $openingBalance = false;
 
     #[ORM\Column(length: 3)]
     private string $currency;
@@ -56,7 +59,7 @@ class InventoryLot
         InventoryItem $item,
         Subsidiary $subsidiary,
         int $quantity,
-        int $unitCostMinor,
+        ?int $unitCostMinor,
         string $currency,
         \DateTimeImmutable $purchasedAt,
         ?\DateTimeImmutable $expiresAt,
@@ -65,7 +68,7 @@ class InventoryLot
         ?User $recordedBy,
     ) {
         $currency = strtoupper(trim($currency));
-        if ($quantity < 1 || $unitCostMinor < 0 || !preg_match('/^[A-Z]{3}$/', $currency)) {
+        if ($quantity < 1 || (null !== $unitCostMinor && $unitCostMinor < 0) || !preg_match('/^[A-Z]{3}$/', $currency)) {
             throw new \InvalidArgumentException('inventory.error.purchase_invalid');
         }
         if (null !== $expiresAt && $expiresAt < $purchasedAt) {
@@ -98,7 +101,9 @@ class InventoryLot
     public function getItem(): InventoryItem { return $this->item; }
     public function getSubsidiary(): Subsidiary { return $this->subsidiary; }
     public function getQuantity(): int { return $this->quantity; }
-    public function getUnitCostMinor(): int { return $this->unitCostMinor; }
+    public function getUnitCostMinor(): ?int { return $this->unitCostMinor; }
+    public function isOpeningBalance(): bool { return $this->openingBalance; }
+    public function setOpeningBalance(bool $openingBalance): void { $this->openingBalance = $openingBalance; }
     public function getCurrency(): string { return $this->currency; }
     public function getPurchasedAt(): \DateTimeImmutable { return $this->purchasedAt; }
     public function getExpiresAt(): ?\DateTimeImmutable { return $this->expiresAt; }

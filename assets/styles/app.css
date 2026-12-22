@@ -2352,6 +2352,84 @@ html[data-bs-theme="light"] .lioc-inventory {
     background-color: #f4f7fb;
 }
 
+/* Inventory directory navigation and compact list panels. */
+.inventory-directory .inventory-header { margin-bottom: 18px; }
+.inventory-directory .inventory-heading h1,
+.inventory-directory .inventory-panel-heading h2 { color: #14243b; }
+.inventory-directory .inventory-action-bar,
+.inventory-directory .inventory-summary,
+.inventory-directory .inventory-panel {
+    border: 1px solid #dce6f2;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgb(36 75 115 / 5%);
+}
+.inventory-directory .inventory-action-bar { min-height: 64px; }
+.inventory-directory .inventory-summary { margin: 16px 0; overflow: hidden; }
+.inventory-directory .inventory-stat { min-height: 92px; padding: 14px 20px; }
+.inventory-directory .inventory-button--primary { border-color: #0875d1; background: #0875d1; color: #fff; }
+.inventory-directory .inventory-button--primary:hover { border-color: #075da6; background: #075da6; }
+.inventory-directory .inventory-button--text { color: #075da6; }
+.inventory-directory .inventory-stat--attention .inventory-stat-number,
+.inventory-directory .inventory-stat--expiry .inventory-stat-number { color: #0875d1; }
+.inventory-directory .inventory-tabs {
+    display: flex;
+    gap: 6px;
+    max-width: 100%;
+    margin-bottom: 14px;
+    padding: 5px;
+    overflow-x: auto;
+    border: 1px solid #dce6f2;
+    border-radius: 13px;
+    background: #eaf1f9;
+}
+.inventory-directory .inventory-tab {
+    display: inline-flex;
+    flex: 0 0 auto;
+    min-height: 40px;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    color: #53677f;
+    font-size: .83rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.inventory-directory .inventory-tab:hover { background: #f7faff; color: #075da6; }
+.inventory-directory .inventory-tab.is-active { background: #fff; color: #075da6; box-shadow: 0 2px 7px rgb(36 75 115 / 10%); }
+.inventory-directory .inventory-tab-count { min-width: 23px; padding: 2px 6px; border-radius: 999px; background: #dceaf9; color: #075da6; font-size: .72rem; text-align: center; }
+.inventory-directory .inventory-tab:focus-visible,
+.inventory-directory .inventory-page-link:focus-visible { outline: 2px solid #0875d1; outline-offset: -2px; }
+.inventory-directory .inventory-panel { overflow: hidden; }
+.inventory-directory .inventory-panel-heading { min-height: 64px; padding: 16px 20px; }
+.inventory-directory .inventory-purchases { margin-top: 0; }
+.inventory-directory .inventory-table thead { background: #eef5fc; }
+.inventory-directory .inventory-table thead th { color: #34506f; }
+.inventory-directory .inventory-table tbody tr:hover { background: #f7faff; }
+.inventory-directory .inventory-table tbody td,
+.inventory-directory .inventory-table tbody th { border-color: #e8eef5; }
+.inventory-directory .inventory-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    border-top: 1px solid #e8eef5;
+    color: #72839b;
+    font-size: .8rem;
+}
+.inventory-directory .inventory-pagination-links { display: flex; align-items: center; gap: 8px; }
+.inventory-directory .inventory-page-link { padding: 7px 10px; border: 1px solid #dce6f2; border-radius: 8px; color: #075da6; font-weight: 600; text-decoration: none; }
+.inventory-directory .inventory-page-link:hover { background: #eef5fc; }
+.inventory-directory .inventory-page-current { color: #53677f; }
+@media (max-width: 767.98px) {
+    .inventory-directory .inventory-stat { min-height: 84px; padding: 12px 15px; }
+    .inventory-directory .inventory-tabs { margin-bottom: 12px; }
+    .inventory-directory .inventory-pagination { padding: 12px 15px; }
+}
+
 /* Front-desk checklist uses the same room-care surfaces and table controls. */
 .lioc-frontdesk-page .frontdesk-panel {
     min-width: 0;

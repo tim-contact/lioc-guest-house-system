@@ -24,7 +24,8 @@ inventory.item: Item
 inventory.sku: Item code
 inventory.unit: Unit
 inventory.quantity: Quantity
-inventory.on_hand: On hand
+inventory.on_hand: In storage
+inventory.in_rooms: In rooms
 inventory.usable: Usable
 inventory.reorder_level: Reorder level
 inventory.status: Status
@@ -36,9 +37,11 @@ inventory.issue_date: Usage date
 inventory.expiry_date: Expiry date (optional)
 inventory.supplier: Supplier (optional)
 inventory.reference: Purchase reference (optional)
-inventory.reason: Usage reason
+inventory.reason: Note (optional)
 inventory.stock.title: Stock balance
-inventory.purchases.title: Purchase lots
+inventory.purchases.title: Purchases and opening balances
+inventory.record_date: Date
+inventory.lot_value: Recorded value
 inventory.cost.total: Purchase cost
 inventory.alerts.low_stock: Low stock
 inventory.alerts.expiring: Expiring or expired
@@ -66,8 +69,8 @@ inventory.empty.items: No inventory items yet.
 inventory.empty.items_hint: Add an item to start tracking supplies.
 inventory.empty.expiry: No expiry alerts.
 inventory.empty.expiry_hint: Your current stock has no upcoming expiry dates.
-inventory.empty.purchases: No purchases recorded yet.
-inventory.empty.purchases_hint: Recorded deliveries will appear here.
+inventory.empty.purchases: No stock receipts recorded yet.
+inventory.empty.purchases_hint: Purchases and opening balances will appear here.
 inventory.flash.item_created: Item added.
 inventory.flash.purchase_recorded: Purchase recorded.
 inventory.flash.issue_recorded: Stock usage recorded.
@@ -83,3 +86,50 @@ inventory.error.item_required: Select a valid item.
 inventory.error.subsidiary_required: Select a valid guest house.
 inventory.error.cost_invalid: Enter a valid unit cost with at most two decimal places.
 inventory.error.date_invalid: Enter a valid date.
+inventory.room: Room
+inventory.no_room: General property use
+inventory.reusable: Reusable item (for example, linen)
+inventory.reusable_issue_hint: Reusable items require a room and must be issued today.
+inventory.room_history: Room issue history
+inventory.outstanding: Still in room
+inventory.return: Return
+inventory.return_quantity: Quantity to return
+inventory.no_room_issues: No room issues recorded.
+inventory.flash.return_recorded: Return recorded.
+inventory.error.return_invalid: Check the return quantity and date.
+inventory.error.room_mismatch: Choose a room belonging to the selected property.
+inventory.error.reusable_today: Reusable items require a room and today's date.
+utility.title: Utility expenditure
+utility.intro: Record property bills and services separately from stock purchases.
+utility.add: Add expenditure
+utility.from: From
+utility.to: To
+utility.search: Search
+utility.total: Total
+utility.date: Date
+utility.category: Category
+utility.description: Description
+utility.payee: Supplier or payee
+utility.amount: Amount
+utility.empty: No expenditure found for these filters.
+utility.save: Save expenditure
+utility.saved: Expenditure recorded.
+utility.error.invalid: Check the property, date, amount and details.
+inventory.return_history: Return history
+inventory.return_date: Return date
+inventory.no_returns: No returns recorded.
+inventory.opening_balance: Opening balance
+inventory.cost.unknown: Unknown
+inventory.cost.unknown_usage: Some issued stock has an unknown cost and is excluded.
+inventory.category: Category (optional)
+inventory.tabs.label: Inventory sections
+inventory.tabs.stock: Stock
+inventory.tabs.expiry: Expiry alerts
+inventory.tabs.issues: Room issues
+inventory.tabs.returns: Returns
+inventory.tabs.purchases: Purchases and opening balances
+inventory.pagination.label: Inventory pages
+inventory.pagination.range: 'Showing %start%–%end% of %total%'
+inventory.pagination.previous: Previous
+inventory.pagination.next: Next
+inventory.pagination.page: 'Page %page% of %pages%'

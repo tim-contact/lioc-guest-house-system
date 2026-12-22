@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\InventoryItem;
+use App\Entity\Appartment;
+use App\Repository\AppartmentRepository;
+use App\Repository\InventoryIssueRepository;
+use App\Repository\InventoryReturnRepository;
 use App\Entity\Subsidiary;
 use App\Entity\User;
 use App\Repository\InventoryItemRepository;
 use App\Repository\SubsidiaryRepository;
 use App\Service\InventoryService;
+use App\Service\InventoryPaginationService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -28,6 +33,9 @@ final class InventoryController extends AbstractController
         SubsidiaryRepository $subsidiaryRepository,
         InventoryItemRepository $itemRepository,
         InventoryService $inventoryService,
+        AppartmentRepository $roomRepository,
+        InventoryReturnRepository $returnRepository,
+        InventoryPaginationService $pagination,
     ): Response {
         $subsidiaries = $subsidiaryRepository->findAll();
         $subsidiaryId = $request->query->getString('subsidiary', 'all');
@@ -36,13 +44,42 @@ final class InventoryController extends AbstractController
             throw $this->createNotFoundException();
         }
         $today = new \DateTimeImmutable('today');
+        $roomIssues = $inventoryService->roomIssues($subsidiary);
+        $overview = $inventoryService->overview($subsidiary, $today);
+        $returnHistory = $returnRepository->findForProperty($subsidiary);
+        $sections = [
+            'stock' => $overview['rows'],
+            'expiry' => $overview['expiring'],
+            'issues' => $roomIssues,
+            'returns' => $returnHistory,
+            'purchases' => $overview['lots'],
+        ];
+        $tab = $request->query->getString('tab', 'stock');
+        if (!isset($sections[$tab])) {
+            $tab = 'stock';
+        }
+        $page = $pagination->paginate($sections[$tab], $request->query->getInt('page', 1));
+        $inRooms = [];
+        foreach ($roomIssues as $row) {
+            $item = $row['issue']->getLot()->getItem();
+            if ($item->isReusable()) {
+                $inRooms[$item->getId()] = ($inRooms[$item->getId()] ?? 0) + $row['outstanding'];
+            }
+        }
 
         return $this->render('Inventory/index.html.twig', [
             'subsidiaries' => $subsidiaries,
             'selectedSubsidiary' => $subsidiary,
             'items' => $itemRepository->findActive(),
-            'overview' => $inventoryService->overview($subsidiary, $today),
+            'overview' => $overview,
             'today' => $today,
+            'rooms' => $roomRepository->findAll(),
+            'roomIssues' => $roomIssues,
+            'inRooms' => $inRooms,
+            'returnHistory' => $returnHistory,
+            'tab' => $tab,
+            'page' => $page,
+            'sectionCounts' => array_map('count', $sections),
         ]);
     }
 
@@ -56,13 +93,16 @@ final class InventoryController extends AbstractController
                 $request->request->getString('name'),
                 $request->request->getString('unit'),
                 $request->request->getInt('reorderLevel'),
+                $request->request->getBoolean('reusable'),
+                $request->request->getString('category'),
             );
             $this->addFlash('success', $translator->trans('inventory.flash.item_created', [], 'Inventory'));
         } catch (\InvalidArgumentException $exception) {
             $this->addFlash('danger', $translator->trans($exception->getMessage(), [], 'Inventory'));
         }
 
-        return $this->redirectToRoute('operations.inventory');
+        $property = $request->request->getString('currentProperty');
+        return $this->redirectToRoute('operations.inventory', '' === $property ? [] : ['subsidiary' => $property, 'tab' => 'stock']);
     }
 
     #[Route('/purchases', name: 'operations.inventory.purchase.create', methods: ['POST'])]
@@ -92,7 +132,7 @@ final class InventoryController extends AbstractController
             $this->addFlash('danger', $translator->trans($exception->getMessage(), [], 'Inventory'));
         }
 
-        return $this->redirectToRoute('operations.inventory', ['subsidiary' => $request->request->getString('subsidiary', 'all')]);
+        return $this->redirectToRoute('operations.inventory', ['subsidiary' => $request->request->getString('subsidiary', 'all'), 'tab' => 'purchases']);
     }
 
     #[Route('/issues', name: 'operations.inventory.issue.create', methods: ['POST'])]
@@ -102,23 +142,45 @@ final class InventoryController extends AbstractController
         SubsidiaryRepository $subsidiaryRepository,
         InventoryService $inventoryService,
         TranslatorInterface $translator,
+        AppartmentRepository $roomRepository,
     ): Response {
         $this->assertCsrf($request, 'inventory_issue');
         try {
+            $roomId = $request->request->getInt('room');
+            $room = $roomId ? $roomRepository->find($roomId) : null;
+            if ($roomId && !$room instanceof Appartment) {
+                throw new \InvalidArgumentException('inventory.error.room_mismatch');
+            }
             $inventoryService->issueStock(
                 $this->findItem($request, $itemRepository),
                 $this->findSubsidiary($request, $subsidiaryRepository),
                 $request->request->getInt('quantity'),
                 $this->parseDate($request->request->getString('issuedAt')),
-                $request->request->getString('reason'),
+                trim($request->request->getString('reason')) ?: '—',
                 $this->currentUser(),
+                $room,
             );
             $this->addFlash('success', $translator->trans('inventory.flash.issue_recorded', [], 'Inventory'));
         } catch (\InvalidArgumentException $exception) {
             $this->addFlash('danger', $translator->trans($exception->getMessage(), [], 'Inventory'));
         }
 
-        return $this->redirectToRoute('operations.inventory', ['subsidiary' => $request->request->getString('subsidiary', 'all')]);
+        return $this->redirectToRoute('operations.inventory', ['subsidiary' => $request->request->getString('subsidiary', 'all'), 'tab' => 'issues']);
+    }
+
+    #[Route('/issues/{id}/return', name: 'operations.inventory.issue.return', methods: ['POST'])]
+    public function returnStock(int $id, Request $request, InventoryIssueRepository $issues, InventoryService $service, TranslatorInterface $translator): Response
+    {
+        $this->assertCsrf($request, 'inventory_return_'.$id);
+        $issue = $issues->find($id);
+        if (null === $issue) { throw $this->createNotFoundException(); }
+        try {
+            $service->returnStock($issue, $request->request->getInt('quantity'), new \DateTimeImmutable('today'), $this->currentUser());
+            $this->addFlash('success', $translator->trans('inventory.flash.return_recorded', [], 'Inventory'));
+        } catch (\InvalidArgumentException $exception) {
+            $this->addFlash('danger', $translator->trans($exception->getMessage(), [], 'Inventory'));
+        }
+        return $this->redirectToRoute('operations.inventory', ['subsidiary' => $issue->getLot()->getSubsidiary()->getId(), 'tab' => 'issues']);
     }
 
     private function assertCsrf(Request $request, string $key): void

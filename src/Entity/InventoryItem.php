@@ -33,6 +33,12 @@ class InventoryItem
     #[ORM\Column(options: ['default' => true])]
     private bool $active = true;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $reusable = false;
+
+    #[ORM\Column(length: 80, nullable: true)]
+    private ?string $category = null;
+
     public function __construct(string $sku, string $name, string $unit, int $reorderLevel = 0)
     {
         $sku = strtoupper(trim($sku));
@@ -55,4 +61,13 @@ class InventoryItem
     public function getUnit(): string { return $this->unit; }
     public function getReorderLevel(): int { return $this->reorderLevel; }
     public function isActive(): bool { return $this->active; }
+    public function isReusable(): bool { return $this->reusable; }
+    public function setReusable(bool $reusable): void { $this->reusable = $reusable; }
+    public function getCategory(): ?string { return $this->category; }
+    public function setCategory(?string $category): void
+    {
+        $category = trim($category ?? '');
+        if (mb_strlen($category) > 80) { throw new \InvalidArgumentException('inventory.error.item_invalid'); }
+        $this->category = '' === $category ? null : $category;
+    }
 }

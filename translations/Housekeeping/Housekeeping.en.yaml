@@ -22,8 +22,9 @@ housekeeping.unassigned: Unassigned
 housekeeping.no_rooms: No rooms found.
 housekeeping.status.open: Open
 housekeeping.status.in_progress: In progress
-housekeeping.status.cleaned: Cleaned
-housekeeping.status.inspected: Inspected
+housekeeping.status.cleaned: Cleaned (previous status)
+housekeeping.status.inspected: Cleaned and inspected
+housekeeping.status.under_maintenance: Under maintenance
 housekeeping.occupancy.free: Free
 housekeeping.occupancy.stayover: Stayover
 housekeeping.occupancy.arrival: Arrival

@@ -220,7 +220,7 @@ reservation.overview.range_60: 60 days
 reservation.overview.range_custom: "%count% days"
 reservation.overview.legend.label: Reservation status legend
 reservation.overview.legend.checked_in: Checked in
-reservation.overview.legend.confirmed: Confirmed
+reservation.overview.legend.confirmed: Booked
 reservation.overview.legend.request: Request
 reservation.overview.legend.maintenance: Maintenance
 reservation.overview.briefing.kicker: Daily briefing

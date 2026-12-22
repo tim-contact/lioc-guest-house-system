@@ -24,7 +24,8 @@ inventory.item: Artikel
 inventory.sku: Artikelcode
 inventory.unit: Einheit
 inventory.quantity: Menge
-inventory.on_hand: Bestand
+inventory.on_hand: Im Lager
+inventory.in_rooms: In Zimmern
 inventory.usable: Verwendbar
 inventory.reorder_level: Meldebestand
 inventory.status: Status
@@ -36,9 +37,11 @@ inventory.issue_date: Verbrauchsdatum
 inventory.expiry_date: Ablaufdatum (optional)
 inventory.supplier: Lieferant (optional)
 inventory.reference: Einkaufsreferenz (optional)
-inventory.reason: Grund für den Verbrauch
+inventory.reason: Notiz (optional)
 inventory.stock.title: Lagerbestand
-inventory.purchases.title: Einkaufschargen
+inventory.purchases.title: Einkäufe und Anfangsbestände
+inventory.record_date: Datum
+inventory.lot_value: Erfasster Wert
 inventory.cost.total: Einkaufskosten
 inventory.alerts.low_stock: Niedriger Bestand
 inventory.alerts.expiring: Bald ablaufend oder abgelaufen
@@ -66,8 +69,8 @@ inventory.empty.items: Noch keine Lagerartikel vorhanden.
 inventory.empty.items_hint: Lege einen Artikel an, um Vorräte zu verwalten.
 inventory.empty.expiry: Keine Ablaufwarnungen.
 inventory.empty.expiry_hint: Für den aktuellen Bestand stehen keine Ablaufdaten bevor.
-inventory.empty.purchases: Noch keine Einkäufe erfasst.
-inventory.empty.purchases_hint: Erfasste Lieferungen erscheinen hier.
+inventory.empty.purchases: Noch keine Bestandszugänge erfasst.
+inventory.empty.purchases_hint: Einkäufe und Anfangsbestände erscheinen hier.
 inventory.flash.item_created: Artikel hinzugefügt.
 inventory.flash.purchase_recorded: Einkauf erfasst.
 inventory.flash.issue_recorded: Verbrauch erfasst.
@@ -83,3 +86,50 @@ inventory.error.item_required: Wähle einen gültigen Artikel aus.
 inventory.error.subsidiary_required: Wähle eine gültige Unterkunft aus.
 inventory.error.cost_invalid: Gib einen gültigen Stückpreis mit höchstens zwei Nachkommastellen ein.
 inventory.error.date_invalid: Gib ein gültiges Datum ein.
+inventory.room: Zimmer
+inventory.no_room: Allgemeiner Verbrauch der Niederlassung
+inventory.reusable: Wiederverwendbarer Artikel (zum Beispiel Wäsche)
+inventory.reusable_issue_hint: Wiederverwendbare Artikel benötigen ein Zimmer und das heutige Ausgabedatum.
+inventory.room_history: Zimmerausgaben
+inventory.outstanding: Noch im Zimmer
+inventory.return: Zurückgeben
+inventory.return_quantity: Rückgabemenge
+inventory.no_room_issues: Keine Zimmerausgaben erfasst.
+inventory.flash.return_recorded: Rückgabe erfasst.
+inventory.error.return_invalid: Prüfe die Rückgabemenge und das Datum.
+inventory.error.room_mismatch: Wähle ein Zimmer der ausgewählten Niederlassung.
+inventory.error.reusable_today: Wiederverwendbare Artikel benötigen ein Zimmer und das heutige Datum.
+utility.title: Betriebsausgaben
+utility.intro: Erfasse Rechnungen und Dienstleistungen getrennt von Warenkäufen.
+utility.add: Ausgabe hinzufügen
+utility.from: Von
+utility.to: Bis
+utility.search: Suche
+utility.total: Gesamt
+utility.date: Datum
+utility.category: Kategorie
+utility.description: Beschreibung
+utility.payee: Lieferant oder Zahlungsempfänger
+utility.amount: Betrag
+utility.empty: Keine Ausgaben für diese Filter gefunden.
+utility.save: Ausgabe speichern
+utility.saved: Ausgabe erfasst.
+utility.error.invalid: Prüfe Niederlassung, Datum, Betrag und Angaben.
+inventory.return_history: Rückgaben
+inventory.return_date: Rückgabedatum
+inventory.no_returns: Keine Rückgaben erfasst.
+inventory.opening_balance: Anfangsbestand
+inventory.cost.unknown: Unbekannt
+inventory.cost.unknown_usage: Ausgaben mit unbekannten Kosten sind nicht enthalten.
+inventory.category: Kategorie (optional)
+inventory.tabs.label: Inventarbereiche
+inventory.tabs.stock: Bestand
+inventory.tabs.expiry: Ablaufwarnungen
+inventory.tabs.issues: Zimmerausgaben
+inventory.tabs.returns: Rückgaben
+inventory.tabs.purchases: Einkäufe und Anfangsbestände
+inventory.pagination.label: Inventarseiten
+inventory.pagination.range: '%start%–%end% von %total%'
+inventory.pagination.previous: Zurück
+inventory.pagination.next: Weiter
+inventory.pagination.page: 'Seite %page% von %pages%'

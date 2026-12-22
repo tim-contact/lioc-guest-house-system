@@ -19,6 +19,16 @@ class InventoryIssueRepository extends ServiceEntityRepository
         parent::__construct($registry, InventoryIssue::class);
     }
 
+    /** @return list<InventoryIssue> Room issues, including fully returned allocations. */
+    public function findRoomIssues(?Subsidiary $subsidiary): array
+    {
+        $qb = $this->createQueryBuilder('i')->addSelect('lot', 'item', 'room', 'property')
+            ->join('i.lot', 'lot')->join('lot.item', 'item')->join('lot.subsidiary', 'property')
+            ->join('i.room', 'room')->orderBy('i.issuedAt', 'DESC')->addOrderBy('i.id', 'DESC');
+        if (null !== $subsidiary) { $qb->andWhere('lot.subsidiary = :property')->setParameter('property', $subsidiary); }
+        return $qb->getQuery()->getResult();
+    }
+
     /** @param list<int> $lotIds
      *  @return array<int, int>
      */

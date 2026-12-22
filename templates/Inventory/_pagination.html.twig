@@ -1,0 +1,12 @@
+{% if page.total > 0 %}
+    <div class="inventory-pagination">
+        <span>{{ 'inventory.pagination.range'|trans({'%start%': page.start, '%end%': page.end, '%total%': page.total}, 'Inventory') }}</span>
+        {% if page.pages > 1 %}
+            <nav class="inventory-pagination-links" aria-label="{{ 'inventory.pagination.label'|trans({}, 'Inventory') }}">
+                {% if page.page > 1 %}<a class="inventory-page-link" href="{{ path('operations.inventory', {subsidiary: selectedSubsidiary ? selectedSubsidiary.id : 'all', tab: tab, page: page.page - 1}) }}">{{ 'inventory.pagination.previous'|trans({}, 'Inventory') }}</a>{% endif %}
+                <span class="inventory-page-current" aria-current="page">{{ 'inventory.pagination.page'|trans({'%page%': page.page, '%pages%': page.pages}, 'Inventory') }}</span>
+                {% if page.page < page.pages %}<a class="inventory-page-link" href="{{ path('operations.inventory', {subsidiary: selectedSubsidiary ? selectedSubsidiary.id : 'all', tab: tab, page: page.page + 1}) }}">{{ 'inventory.pagination.next'|trans({}, 'Inventory') }}</a>{% endif %}
+            </nav>
+        {% endif %}
+    </div>
+{% endif %}

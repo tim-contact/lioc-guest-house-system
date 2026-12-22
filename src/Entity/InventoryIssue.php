@@ -35,6 +35,10 @@ class InventoryIssue
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?User $recordedBy;
 
+    #[ORM\ManyToOne(targetEntity: Appartment::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'RESTRICT')]
+    private ?Appartment $room = null;
+
     public function __construct(InventoryLot $lot, int $quantity, \DateTimeImmutable $issuedAt, string $reason, ?User $recordedBy)
     {
         $reason = trim($reason);
@@ -55,4 +59,6 @@ class InventoryIssue
     public function getIssuedAt(): \DateTimeImmutable { return $this->issuedAt; }
     public function getReason(): string { return $this->reason; }
     public function getRecordedBy(): ?User { return $this->recordedBy; }
+    public function getRoom(): ?Appartment { return $this->room; }
+    public function setRoom(?Appartment $room): void { $this->room = $room; }
 }

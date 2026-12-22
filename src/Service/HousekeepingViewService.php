@@ -335,6 +335,7 @@ class HousekeepingViewService
             'IN_PROGRESS' => 'housekeeping.status.in_progress',
             'CLEANED' => 'housekeeping.status.cleaned',
             'INSPECTED' => 'housekeeping.status.inspected',
+            'UNDER_MAINTENANCE' => 'housekeeping.status.under_maintenance',
         ];
     }
 

@@ -100,11 +100,15 @@
             </trans-unit>
             <trans-unit id="housekeeping.status.cleaned">
                 <source>housekeeping.status.cleaned</source>
-                <target>Gereinigt</target>
+                <target>Gereinigt (bisheriger Status)</target>
             </trans-unit>
             <trans-unit id="housekeeping.status.inspected">
                 <source>housekeeping.status.inspected</source>
-                <target>Kontrolliert</target>
+                <target>Gereinigt und kontrolliert</target>
+            </trans-unit>
+            <trans-unit id="housekeeping.status.under_maintenance">
+                <source>housekeeping.status.under_maintenance</source>
+                <target>In Wartung</target>
             </trans-unit>
             <trans-unit id="housekeeping.occupancy.free">
                 <source>housekeeping.occupancy.free</source>

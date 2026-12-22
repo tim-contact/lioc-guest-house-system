@@ -59,6 +59,37 @@ final class InventoryControllerTest extends WebTestCase
         self::assertNull(static::getContainer()->get(ManagerRegistry::class)->getRepository(InventoryItem::class)->findOneBy(['sku' => $sku]));
     }
 
+    public function testUtilityExpenditureRequiresAdminAndCsrf(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUserWithRole('ROLE_OPERATIONS'));
+        $client->request('GET', '/operations/utilities');
+        self::assertResponseStatusCodeSame(403);
+        $client->loginUser($this->createUserWithRole('ROLE_ADMIN'));
+        $client->request('POST', '/operations/utilities', []);
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testAdminCanCreateUtilityExpenditure(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUserWithRole('ROLE_ADMIN'));
+        $em = static::getContainer()->get(ManagerRegistry::class)->getManager();
+        $property = new Subsidiary();
+        $property->setName('Utility test property');
+        $property->setDescription('Utility test property');
+        $em->persist($property);
+        $em->flush();
+        $crawler = $client->request('GET', '/operations/utilities');
+        self::assertResponseIsSuccessful();
+        $token = $crawler->filter('form[action="/operations/utilities"] input[name="_token"]')->attr('value');
+        $client->request('POST', '/operations/utilities', ['_token' => $token, 'subsidiary' => $property->getId(), 'date' => (new \DateTimeImmutable('today'))->format('Y-m-d'), 'category' => 'Water', 'description' => 'Water bill', 'amount' => '123.45', 'currency' => 'LKR']);
+        self::assertResponseRedirects('/operations/utilities');
+        $expense = $em->getRepository(\App\Entity\UtilityExpense::class)->findOneBy(['subsidiary' => $property]);
+        self::assertInstanceOf(\App\Entity\UtilityExpense::class, $expense);
+        self::assertSame(12345, $expense->getAmountMinor());
+    }
+
     public function testAdminCanCreateInventoryItem(): void
     {
         $client = static::createClient();
@@ -81,6 +112,33 @@ final class InventoryControllerTest extends WebTestCase
         $item = static::getContainer()->get(ManagerRegistry::class)->getRepository(InventoryItem::class)->findOneBy(['sku' => $sku]);
         self::assertInstanceOf(InventoryItem::class, $item);
         self::assertSame(2, $item->getReorderLevel());
+    }
+
+    public function testInventorySectionsAndPaginationKeepTheSelectedProperty(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUserWithRole('ROLE_ADMIN'));
+        $em = static::getContainer()->get(ManagerRegistry::class)->getManager();
+        $property = new Subsidiary();
+        $property->setName('Inventory pagination test');
+        $property->setDescription('Inventory pagination test');
+        $em->persist($property);
+        for ($i = 0; $i < 12; ++$i) {
+            $em->persist(new InventoryItem('PAGE'.strtoupper(bin2hex(random_bytes(5))), 'Pagination item '.$i, 'piece'));
+        }
+        $em->flush();
+
+        $crawler = $client->request('GET', '/operations/inventory', ['subsidiary' => $property->getId(), 'tab' => 'stock', 'page' => 1]);
+        self::assertResponseIsSuccessful();
+        self::assertCount(10, $crawler->filter('.inventory-stock tbody tr'));
+        self::assertStringContainsString('subsidiary='.$property->getId(), (string) $crawler->filter('.inventory-pagination-links a')->last()->attr('href'));
+        self::assertStringContainsString('tab=stock', (string) $crawler->filter('.inventory-pagination-links a')->last()->attr('href'));
+
+        $crawler = $client->request('GET', '/operations/inventory', ['subsidiary' => $property->getId(), 'tab' => 'returns']);
+        self::assertResponseIsSuccessful();
+        self::assertCount(1, $crawler->filter('.inventory-tab[aria-current="page"]'));
+        self::assertCount(0, $crawler->filter('.inventory-stock'));
+        self::assertSelectorTextContains('.inventory-tab[aria-current="page"]', 'Returns');
     }
 
     public function testAdminCanRecordPurchaseAndUsageForOneProperty(): void

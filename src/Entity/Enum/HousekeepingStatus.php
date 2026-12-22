@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity\Enum;
 
 /**
@@ -11,4 +13,5 @@ enum HousekeepingStatus: string
     case IN_PROGRESS = 'IN_PROGRESS';
     case CLEANED = 'CLEANED';
     case INSPECTED = 'INSPECTED';
+    case UNDER_MAINTENANCE = 'UNDER_MAINTENANCE';
 }

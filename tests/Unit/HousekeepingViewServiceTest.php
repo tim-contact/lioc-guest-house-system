@@ -19,6 +19,13 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class HousekeepingViewServiceTest extends TestCase
 {
+    public function testMaintenanceStatusHasAWeekAndExportLabel(): void
+    {
+        $service = $this->makeService();
+        self::assertSame('housekeeping.status.under_maintenance', $service->getStatusLabels()[HousekeepingStatus::UNDER_MAINTENANCE->value]);
+        self::assertLessThanOrEqual(20, strlen(HousekeepingStatus::UNDER_MAINTENANCE->value));
+    }
+
     public function testSummaryCountsOnlyPersistedOpenRecords(): void
     {
         $service = new HousekeepingViewService(

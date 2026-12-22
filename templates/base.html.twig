@@ -70,6 +70,7 @@
                                 <a class="dropdown-item{% if activeRouteName starts with "operations.meals" %} active{% endif %}" href="{{ path('operations.meals') }}">{{ 'meals.title'|trans({}, 'Meals') }}</a>
                                 {% if is_granted('ROLE_ADMIN') %}
                                     <a class="dropdown-item{% if activeRouteName starts with "operations.inventory" %} active{% endif %}" href="{{ path('operations.inventory') }}">{{ 'inventory.nav'|trans({}, 'Inventory') }}</a>
+                                    <a class="dropdown-item{% if activeRouteName starts with "operations.utilities" %} active{% endif %}" href="{{ path('operations.utilities') }}">{{ 'utility.title'|trans({}, 'Inventory') }}</a>
                                 {% endif %}
                                 <a class="dropdown-item{% if activeRouteName starts with "operations.reports" %} active{% endif %}" href="{{ path('operations.reports') }}">{{ 'nav.operations.reports'|trans }}</a>
                             </div>

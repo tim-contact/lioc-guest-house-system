@@ -13,6 +13,18 @@ An expiry date is valid through that calendar day. Expired units remain in physi
 
 Purchase and usage records are append-only through the UI. Correcting a mistaken record currently requires an administrator to handle the data outside this workflow. The page is restricted to `ROLE_ADMIN` because it displays purchase costs across properties. No property-specific authorization is defined for inventory yet.
 
+## Room issues and reusable stock
+
+When adding an item, select **Reusable item** for linen and other items that return to storage. Existing items retain their original consumable classification; classification cannot currently be edited. Create a separately coded reusable item when needed and reconcile any existing stock with an administrator.
+
+Opening balances represent stock already on hand at an agreed date; they are labelled separately and excluded from purchase totals. A lot can have an unknown unit cost. Unknown costs are displayed explicitly and excluded from usage-cost totals, with a warning if such stock is issued during the period. The optional item category helps identify related stock. Opening balances are currently created by a controlled import rather than the purchase form.
+
+Choose a room when issuing stock to record its destination. The property must match the room. The available balance decreases immediately. For reusable items, select the room and today's date; the room issue history shows the outstanding quantity and allows a partial or complete return to its original purchase lot. Returns are recorded for today and increase storage stock. The **In rooms** column shows outstanding reusable quantities; existing general property issues do not have a room. Reusable circulation is excluded from the monthly consumed-cost figure to avoid charging the same linen repeatedly. Record damaged or missing items outside this workflow until a write-off feature is available.
+
+## Utility expenditure
+
+Administrators can open **Operations > Utility expenditure** to record property bills and service expenses. The register supports a date, property, free-text category and description, amount, currency, and optional supplier and reference. Filter by date, property or search text; totals are grouped by currency. This register is independent of inventory purchases and does not post to the booking journal. Entries currently cannot be edited or deleted through the page, so review them before saving.
+
 ## Local sample data
 
 After configuring at least one guest house and applying migrations, load the sample inventory into a local development database with:

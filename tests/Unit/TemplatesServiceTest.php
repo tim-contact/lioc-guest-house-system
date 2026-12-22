@@ -438,7 +438,8 @@ final class TemplatesServiceTest extends TestCase
             new MpdfService($requestStack, sys_get_temp_dir().'/mpdf-test'),
             $translator,
             $this->createStub(TemplateRenderParamsResolver::class),
-            $this->exportStorageWith('logo-abc123.png', $png)
+            $this->exportStorageWith('logo-abc123.png', $png),
+            new \App\Service\PdfBrandingService('', '')
         );
 
         $template = new Template();
@@ -465,6 +466,29 @@ final class TemplatesServiceTest extends TestCase
         self::assertStringContainsString('/Image', $pdf);
     }
 
+    public function testGetPdfOutputEmbedsConfiguredBrandLogo(): void
+    {
+        $requestStack = new RequestStack();
+        $requestStack->push(Request::create('https://tenant.example/'));
+        $service = new TemplatesService(
+            new Environment(new ArrayLoader()),
+            $this->createStub(EntityManagerInterface::class),
+            $requestStack,
+            new MpdfService($requestStack, sys_get_temp_dir().'/mpdf-test'),
+            $this->createStub(TranslatorInterface::class),
+            $this->createStub(TemplateRenderParamsResolver::class),
+            $this->createStub(FilesystemOperator::class),
+            new \App\Service\PdfBrandingService(dirname(__DIR__, 2).'/public/img/lanka-ioc-logo.png', 'Lanka IOC')
+        );
+        $template = new Template();
+        $template->setParams(json_encode(TemplatesService::DEFAULT_TEMPLATE_PARAMS));
+
+        $pdf = $service->getPDFOutput('<style>p { color: #14243b; }</style><p>Invoice</p>', 'test', $template);
+
+        self::assertStringStartsWith('%PDF-', $pdf);
+        self::assertStringContainsString('/Image', $pdf);
+    }
+
     // ─── Helpers ──────────────────────────────────────────────────────────────
 
     private function createService(): TemplatesService
@@ -482,7 +506,8 @@ final class TemplatesServiceTest extends TestCase
             $this->createStub(MpdfService::class),
             $translator,
             $this->createStub(TemplateRenderParamsResolver::class),
-            $this->createStub(FilesystemOperator::class)
+            $this->createStub(FilesystemOperator::class),
+            new \App\Service\PdfBrandingService('', '')
         );
     }
 
@@ -514,7 +539,8 @@ final class TemplatesServiceTest extends TestCase
             $this->createStub(MpdfService::class),
             $translator,
             $this->createStub(TemplateRenderParamsResolver::class),
-            $this->createStub(FilesystemOperator::class)
+            $this->createStub(FilesystemOperator::class),
+            new \App\Service\PdfBrandingService('', '')
         );
     }
 
@@ -530,7 +556,8 @@ final class TemplatesServiceTest extends TestCase
             $this->createStub(MpdfService::class),
             $translator,
             $this->createStub(TemplateRenderParamsResolver::class),
-            $exportStorage
+            $exportStorage,
+            new \App\Service\PdfBrandingService('', '')
         );
     }
 

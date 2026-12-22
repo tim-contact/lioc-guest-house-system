@@ -13,6 +13,8 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
@@ -27,13 +29,6 @@ class HousekeepingRowType extends AbstractType
                 'mapped' => false,
                 'data' => $options['date'] ?? null,
             ])
-            ->add('hkStatus', ChoiceType::class, [
-                'label' => false,
-                'choices' => HousekeepingStatus::cases(),
-                'choice_value' => static fn (?HousekeepingStatus $status): ?string => $status?->value,
-                'choice_label' => static fn (HousekeepingStatus $status): string => 'housekeeping.status.'.strtolower($status->value),
-                'choice_translation_domain' => 'Housekeeping',
-            ])
             ->add('assignedTo', EntityType::class, [
                 'label' => false,
                 'class' => User::class,
@@ -46,6 +41,22 @@ class HousekeepingRowType extends AbstractType
                 'label' => false,
                 'required' => false,
             ]);
+
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, static function (FormEvent $event): void {
+            $choices = [HousekeepingStatus::OPEN, HousekeepingStatus::IN_PROGRESS, HousekeepingStatus::INSPECTED, HousekeepingStatus::UNDER_MAINTENANCE];
+            $record = $event->getData();
+            // Keep old cleaned-only records editable without claiming they were inspected.
+            if ($record instanceof RoomDayStatus && HousekeepingStatus::CLEANED === $record->getHkStatus()) {
+                $choices[] = HousekeepingStatus::CLEANED;
+            }
+            $event->getForm()->add('hkStatus', ChoiceType::class, [
+                'label' => false,
+                'choices' => $choices,
+                'choice_value' => static fn (?HousekeepingStatus $status): ?string => $status?->value,
+                'choice_label' => static fn (HousekeepingStatus $status): string => 'housekeeping.status.'.strtolower($status->value),
+                'choice_translation_domain' => 'Housekeeping',
+            ]);
+        });
     }
 
     public function configureOptions(OptionsResolver $resolver): void

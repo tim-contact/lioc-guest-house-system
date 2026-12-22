@@ -81,7 +81,8 @@ class TemplatesService
         private MpdfService $mpdfs,
         private TranslatorInterface $translator,
         private TemplateRenderParamsResolver $renderParamsResolver,
-        private readonly FilesystemOperator $exportStorage
+        private readonly FilesystemOperator $exportStorage,
+        private readonly PdfBrandingService $pdfBranding,
     ) {
     }
 
@@ -592,7 +593,7 @@ class TemplatesService
             $params->marginFooter
         );
 
-        $inputMapped = $this->prepareImagesForRendering($input);
+        $inputMapped = $this->pdfBranding->addLogo($this->prepareImagesForRendering($input));
 
         /*
          * mode

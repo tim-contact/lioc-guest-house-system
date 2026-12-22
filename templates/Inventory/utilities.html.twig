@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'utility.title'|trans({}, 'Inventory') }}{% endblock %}
+{% block content %}
+<main class="lioc-inventory">
+    <header class="inventory-header"><div class="inventory-heading"><h1>{{ 'utility.title'|trans({}, 'Inventory') }}</h1><p>{{ 'utility.intro'|trans({}, 'Inventory') }}</p></div><button class="inventory-button inventory-button--primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#utility-create">{{ 'utility.add'|trans({}, 'Inventory') }}</button></header>
+    <section class="inventory-panel">
+        <form method="get" class="row g-2 align-items-end p-3">
+            <div class="col-md"><label class="form-label" for="utility-property">{{ 'inventory.property'|trans({}, 'Inventory') }}</label><select class="form-select" id="utility-property" name="subsidiary"><option value="all">{{ 'inventory.all_properties'|trans({}, 'Inventory') }}</option>{% for property in properties %}<option value="{{ property.id }}"{{ selectedProperty and property.id == selectedProperty.id ? ' selected' : '' }}>{{ property.name }}</option>{% endfor %}</select></div>
+            <div class="col-md"><label class="form-label" for="utility-start">{{ 'utility.from'|trans({}, 'Inventory') }}</label><input class="form-control" id="utility-start" name="start" type="date" value="{{ start|date('Y-m-d') }}" required></div>
+            <div class="col-md"><label class="form-label" for="utility-end">{{ 'utility.to'|trans({}, 'Inventory') }}</label><input class="form-control" id="utility-end" name="end" type="date" value="{{ end|date('Y-m-d') }}" required></div>
+            <div class="col-md"><label class="form-label" for="utility-search">{{ 'utility.search'|trans({}, 'Inventory') }}</label><input class="form-control" id="utility-search" name="search" value="{{ search }}"></div><div class="col-auto"><button class="inventory-button inventory-button--outline">{{ 'inventory.apply'|trans({}, 'Inventory') }}</button></div>
+        </form>
+        <div class="px-3">{{ 'utility.total'|trans({}, 'Inventory') }}: {% for code, amount in totals %}<strong>{{ amount|inventory_money(code, app.request.locale) }}</strong> {% else %}—{% endfor %}</div>
+        <div class="inventory-table-wrap"><table class="inventory-table"><thead><tr><th>{{ 'utility.date'|trans({}, 'Inventory') }}</th><th>{{ 'inventory.property'|trans({}, 'Inventory') }}</th><th>{{ 'utility.category'|trans({}, 'Inventory') }}</th><th>{{ 'utility.description'|trans({}, 'Inventory') }}</th><th>{{ 'utility.payee'|trans({}, 'Inventory') }}</th><th>{{ 'inventory.reference'|trans({}, 'Inventory') }}</th><th>{{ 'utility.amount'|trans({}, 'Inventory') }}</th></tr></thead><tbody>
+        {% for expense in expenses %}<tr><td>{{ expense.expenseDate|date('Y-m-d') }}</td><td>{{ expense.subsidiary.name }}</td><td>{{ expense.category }}</td><td>{{ expense.description }}</td><td>{{ expense.payee ?: '—' }}</td><td>{{ expense.reference ?: '—' }}</td><td>{{ expense.amountMinor|inventory_money(expense.currency, app.request.locale) }}</td></tr>{% else %}<tr><td colspan="7">{{ 'utility.empty'|trans({}, 'Inventory') }}</td></tr>{% endfor %}
+        </tbody></table></div>
+    </section>
+</main>
+<div class="offcanvas offcanvas-end inventory-drawer" tabindex="-1" id="utility-create" aria-labelledby="utility-create-title"><form method="post" action="{{ path('operations.utilities.create') }}" class="inventory-drawer-form">
+    <div class="offcanvas-header"><h2 id="utility-create-title">{{ 'utility.add'|trans({}, 'Inventory') }}</h2><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ 'inventory.close'|trans({}, 'Inventory') }}"></button></div><div class="offcanvas-body">
+        <input type="hidden" name="_token" value="{{ csrf_token('utility_expense') }}">
+        <div class="inventory-field"><label for="u-property">{{ 'inventory.property'|trans({}, 'Inventory') }}</label><select id="u-property" name="subsidiary" class="form-select" required><option value="">{{ 'inventory.select_property'|trans({}, 'Inventory') }}</option>{% for property in properties %}<option value="{{ property.id }}"{{ selectedProperty and property.id == selectedProperty.id ? ' selected' : '' }}>{{ property.name }}</option>{% endfor %}</select></div>
+        <div class="inventory-field"><label for="u-date">{{ 'utility.date'|trans({}, 'Inventory') }}</label><input id="u-date" class="form-control" name="date" type="date" value="{{ today|date('Y-m-d') }}" required></div>
+        <div class="inventory-field"><label for="u-category">{{ 'utility.category'|trans({}, 'Inventory') }}</label><input id="u-category" class="form-control" name="category" maxlength="80" required></div>
+        <div class="inventory-field"><label for="u-description">{{ 'utility.description'|trans({}, 'Inventory') }}</label><input id="u-description" class="form-control" name="description" maxlength="255" required></div>
+        <div class="inventory-form-grid"><div class="inventory-field"><label for="u-amount">{{ 'utility.amount'|trans({}, 'Inventory') }}</label><input id="u-amount" class="form-control" name="amount" type="number" min="0" step="0.01" required></div><div class="inventory-field"><label for="u-currency">{{ 'inventory.currency'|trans({}, 'Inventory') }}</label><input id="u-currency" class="form-control" name="currency" maxlength="3" required></div></div>
+        <div class="inventory-field"><label for="u-payee">{{ 'utility.payee'|trans({}, 'Inventory') }}</label><input id="u-payee" class="form-control" name="payee" maxlength="120"></div><div class="inventory-field"><label for="u-reference">{{ 'inventory.reference'|trans({}, 'Inventory') }}</label><input id="u-reference" class="form-control" name="reference" maxlength="120"></div>
+    </div><div class="inventory-drawer-footer"><button class="inventory-button inventory-button--primary" type="submit">{{ 'utility.save'|trans({}, 'Inventory') }}</button></div>
+</form></div>
+{% endblock %}
